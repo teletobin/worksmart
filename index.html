@@ -752,6 +752,77 @@
       }
     }
 
+
+    /* ========================================
+       자동 숨김 사이드바 (데스크톱 전용)
+       - 평소: 숨김 / 햄버거 버튼만 표시
+       - 햄버거 또는 왼쪽 끝에 마우스를 올리면 슬라이드로 표시
+       - 햄버거 클릭: 고정(핀) / 해제
+    ======================================== */
+
+    .hamburger {
+      display: none;
+    }
+
+    @media (min-width: 701px) {
+
+      /* 왼쪽 세로 바 (항상 표시, 마우스 올리면 메뉴 열림) */
+      .hamburger {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 30px;
+        height: 100vh;
+        z-index: 300;
+
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+
+        padding: 15px 0 0;
+        border: 0;
+        border-right: 1px solid #e5e7eb;
+        border-radius: 0;
+        background: #ffffff;
+        color: #777c83;
+        cursor: pointer;
+
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+
+      .hamburger:hover {
+        background: #eef1f5;
+        color: #202124;
+      }
+
+      /* 메뉴가 펼쳐지면 바는 숨김 */
+      .hamburger.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* 바 폭만큼 본문을 오른쪽으로 */
+      .app {
+        padding-left: 30px;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        z-index: 200;
+
+        transform: translateX(-100%);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+        box-shadow: 4px 0 18px rgba(0, 0, 0, 0.14);
+      }
+    }
+
   </style>
 </head>
 
@@ -766,7 +837,16 @@
        LEFT SIDEBAR
   ================================================== -->
 
-  <aside class="sidebar">
+  <!-- 햄버거 버튼 (항상 표시) + 왼쪽 끝 감지 영역 -->
+  <button class="hamburger" id="hamburger" type="button" aria-label="메뉴 열기" aria-expanded="false">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <line x1="4" y1="6" x2="20" y2="6"></line>
+      <line x1="4" y1="12" x2="20" y2="12"></line>
+      <line x1="4" y1="18" x2="20" y2="18"></line>
+    </svg>
+  </button>
+
+  <aside class="sidebar" id="sidebar">
 
 
     <!-- 로고 -->
@@ -1694,6 +1774,52 @@
     }
 
   }
+
+
+
+  /* ==================================================
+     사이드바 자동 숨김 / 호버 시 표시
+  ================================================== */
+
+  (function() {
+
+    const sidebar = document.getElementById("sidebar");
+    const hamburger = document.getElementById("hamburger");
+
+    let closeTimer = null;
+
+    function openSidebar() {
+      clearTimeout(closeTimer);
+      sidebar.classList.add("open");
+      hamburger.classList.add("hidden");
+      hamburger.setAttribute("aria-expanded", "true");
+    }
+
+    function closeSidebar() {
+      clearTimeout(closeTimer);
+      sidebar.classList.remove("open");
+      hamburger.classList.remove("hidden");
+      hamburger.setAttribute("aria-expanded", "false");
+    }
+
+    function scheduleClose() {
+        clearTimeout(closeTimer);
+      closeTimer = setTimeout(closeSidebar, 250);
+    }
+
+    [hamburger, sidebar].forEach(function(el) {
+      el.addEventListener("mouseenter", openSidebar);
+      el.addEventListener("mouseleave", scheduleClose);
+    });
+
+    /* ESC 키로 닫기 */
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Escape" && !document.getElementById("pwModalOverlay").classList.contains("show")) {
+        closeSidebar();
+      }
+    });
+
+  })();
 
 
 
